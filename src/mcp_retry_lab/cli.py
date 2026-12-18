@@ -154,7 +154,7 @@ def main():
             result = report["reports"][mode]
             print(
                 f"{mode:8} {result['first_id']} -> {result['retry_id']}  "
-                f"committed rows: {0} -> {result['first_writes']} -> {result['total_writes']}"
+                f"committed rows: 0 -> {result['first_writes']} -> {result['total_writes']}"
             )
         print(conflict)
     ok = (

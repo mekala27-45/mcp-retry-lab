@@ -81,6 +81,8 @@ python -m unittest discover -s tests -v
 node --test web-tests/replay.test.mjs
 ```
 
+For an independent protocol check, install `python -m pip install mcp==1.30.0` before running the tests. The [SDK test](tests/test_mcp_sdk.py) starts each server through the MCP Python client, lists the tool, calls it twice, and opens the database separately to verify the writes. It also checks the conflict response. The SDK is optional for normal use.
+
 For PostgreSQL, install `python -m pip install -e ".[postgres]"` and set `MCP_RETRY_LAB_TEST_DSN` to a disposable test database with permission to create schemas. Each test creates and removes its own randomly named schema. With no DSN these tests skip. The [CI workflow](.github/workflows/verify.yml) runs both backends and checks the replay against the installed wheel.
 
 ## Background
