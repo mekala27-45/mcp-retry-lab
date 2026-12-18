@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-retry-lab"
+version = "0.1.0"
+description = "Check for duplicate writes when an MCP client retries after a lost response."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Ajay Mekala" }]
+keywords = ["mcp", "idempotency", "testing", "reliability"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
+
+[project.scripts]
+mcp-retry-lab = "mcp_retry_lab.cli:main"
+
+[project.urls]
+Homepage = "https://mekala27-45.github.io/mcp-retry-lab/"
+Repository = "https://github.com/mekala27-45/mcp-retry-lab"
+Issues = "https://github.com/mekala27-45/mcp-retry-lab/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_retry_lab"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/mcp_retry_lab", "tests", "LICENSE", "README.md", "CHANGELOG.md", "pyproject.toml"]

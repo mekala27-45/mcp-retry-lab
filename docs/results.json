@@ -1,0 +1,52 @@
+{
+  "version": "0.1.0",
+  "transport": "stdio",
+  "database": "SQLite",
+  "key": "trip-42",
+  "slot": "10:00",
+  "baseline": [
+    {
+      "id": "B001",
+      "slot": "10:00"
+    },
+    {
+      "id": "B002",
+      "slot": "10:00"
+    }
+  ],
+  "guarded": [
+    {
+      "id": "B001",
+      "slot": "10:00"
+    }
+  ],
+  "conflict": "Same key, different slot. The request for 11:00 was rejected.",
+  "attempt_ids": [
+    2,
+    3
+  ],
+  "reports": {
+    "baseline": {
+      "first_id": "B001",
+      "retry_id": "B002",
+      "first_writes": 1,
+      "total_writes": 2,
+      "passed": false,
+      "rpc_ids": [
+        2,
+        3
+      ]
+    },
+    "guarded": {
+      "first_id": "B001",
+      "retry_id": "B001",
+      "first_writes": 1,
+      "total_writes": 1,
+      "passed": true,
+      "rpc_ids": [
+        2,
+        3
+      ]
+    }
+  }
+}

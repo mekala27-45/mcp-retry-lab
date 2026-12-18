@@ -1,0 +1,65 @@
+name: Verify retry behavior
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.13']
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: retry_lab
+          POSTGRES_PASSWORD: lab_only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install build
+      - run: python -m build
+      - run: python -m pip install dist/*.whl 'psycopg[binary]>=3.2,<4'
+      - name: Test the installed wheel against SQLite and PostgreSQL
+        env:
+          MCP_RETRY_LAB_TEST_DSN: postgresql://postgres:lab_only@localhost:5432/retry_lab
+        run: python -m unittest discover -s tests -v
+      - name: Reproduce the published recording
+        run: |
+          mcp-retry-lab demo --json > /tmp/recording.json
+          python -c 'import json; assert json.load(open("/tmp/recording.json")) == json.load(open("docs/results.json"))'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npx --yes --package=typescript@5.9.3 tsc --checkJs --allowJs --strict --noEmit --target es2022 --lib es2022,dom docs/app.js
+      - run: node --test web-tests/*.mjs
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.11'
+        with:
+          name: distributions
+          path: dist/
+  publish:
+    if: github.event_name == 'release' && github.event.release.tag_name == 'v0.1.0'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+      - name: Attach verified distributions to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v0.1.0 dist/*.whl dist/*.tar.gz --repo "$GITHUB_REPOSITORY"
