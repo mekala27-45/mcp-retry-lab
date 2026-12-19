@@ -41,12 +41,25 @@ function decode(value) {
   const baseline = bookings(data.baseline);
   const guarded = bookings(data.guarded);
   if (baseline.length !== 2 || guarded.length !== 1 || baseline[0].id === baseline[1].id
-    || baseline[0].slot !== baseline[1].slot || baseline[0].slot !== guarded[0].slot) {
+    || baseline[0].slot !== data.slot || baseline[1].slot !== data.slot || guarded[0].slot !== data.slot) {
     throw new Error("Unexpected row counts or booking identity");
   }
   const ids = data.attempt_ids;
   if (!Array.isArray(ids) || ids.length !== 2 || ids[0] === ids[1] || !ids.every(Number.isInteger)) {
     throw new Error("Unexpected request IDs");
+  }
+  // Final rows alone cannot show when the first write committed or which IDs the caller saw.
+  const reports = record(data.reports);
+  for (const [name, rows] of Object.entries({ baseline, guarded })) {
+    const report = record(reports[name]);
+    const calls = report.rpc_ids;
+    if (report.first_writes !== 1 || report.total_writes !== rows.length
+      || report.first_id !== rows[0].id || report.retry_id !== rows[rows.length - 1].id
+      || report.passed !== (name === "guarded")
+      || !Array.isArray(calls) || calls.length !== ids.length
+      || calls[0] !== ids[0] || calls[1] !== ids[1]) {
+      throw new Error("Inconsistent " + name + " report");
+    }
   }
   const conflict = label(data.conflict) + " · The original calls used distinct JSON-RPC IDs "
     + ids[0] + " and " + ids[1] + " with the same booking key, " + key + ".";

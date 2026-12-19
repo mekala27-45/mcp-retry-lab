@@ -31,6 +31,41 @@ test('changed evidence cannot masquerade as the original replay', () => {
   assert.throws(() => decode(reused), /Unexpected request/);
 });
 
+test('consistent recordings can use different booking and request IDs', () => {
+  const sample = JSON.parse(read('results.json'));
+  sample.guarded[0].id = 'B042';
+  sample.reports.guarded.first_id = sample.reports.guarded.retry_id = 'B042';
+  sample.attempt_ids = [18, 20];
+  for (const report of Object.values(sample.reports)) report.rpc_ids = [18, 20];
+  const run = decode(sample);
+  assert.equal(run.guarded[0].id, 'B042');
+  assert.match(run.conflict, /18 and 20/);
+});
+
+test('the summary must agree with the booking slot and include both reports', () => {
+  const sample = JSON.parse(read('results.json'));
+  assert.throws(() => decode({ ...sample, slot: '12:00' }));
+  assert.throws(() => decode({ ...sample, reports: undefined }));
+  for (const name of ['baseline', 'guarded']) {
+    assert.throws(() => decode({ ...sample, reports: { ...sample.reports, [name]: null } }));
+  }
+});
+
+test('each attempt report must agree with the ledger and ordered request IDs', () => {
+  const sample = JSON.parse(read('results.json'));
+  for (const [name, report] of Object.entries(sample.reports)) {
+    const changes = [
+      { first_id: 'B999' }, { retry_id: 'B999' }, { first_writes: 0 },
+      { total_writes: report.total_writes + 1 }, { passed: !report.passed },
+      { rpc_ids: null }, { rpc_ids: [2, 3, 4] }, { rpc_ids: [3, 2] },
+    ];
+    for (const change of changes) {
+      const reports = { ...sample.reports, [name]: { ...report, ...change } };
+      assert.throws(() => decode({ ...sample, reports }), /report/, name + ' ' + JSON.stringify(change));
+    }
+  }
+});
+
 test('invalid input does not silently display the expected result', () => {
   for (const value of [null, {}, false, [], { baseline: [], guarded: [] }]) {
     assert.throws(() => decode(value));
