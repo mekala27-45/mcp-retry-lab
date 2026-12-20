@@ -1,108 +1,182 @@
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#f7f8f4, #101514);
-  --panel: light-dark(#ffffff, #18201f);
-  --subtle: light-dark(#f0f3ef, #212c29);
-  --ink: light-dark(#172521, #f2f5eb);
-  --dim: light-dark(#52635d, #b8c6c0);
-  --rule: light-dark(#d4dcd7, #3a4a46);
-  --green: light-dark(#006753, #65e5bf);
-  --red: light-dark(#a53623, #ff9c86);
-  --bright: #bef56f;
-  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --paper: light-dark(#fffbf8, #21191d);
+  --sheet: light-dark(#fff, #302429);
+  --soft: light-dark(#faefec, #3e2d33);
+  --glow: light-dark(#ffe6df, #4e2933);
+  --ink: light-dark(#37232d, #fff3ec);
+  --dim: light-dark(#73575e, #dfc4c9);
+  --rule: light-dark(#ead6d3, #664b57);
+  --rose: light-dark(#b53248, #ff9b9f);
+  --teal: light-dark(#086456, #89e5c5);
+  --mint: light-dark(#e3f5ee, #1f423f);
+  --fixed: "SFMono-Regular", Consolas, monospace;
+  font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
 }
 :root[data-theme=dark] { color-scheme: dark }
 :root[data-theme=light] { color-scheme: light }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
-body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.5 system-ui, sans-serif; }
-button, a { -webkit-tap-highlight-color: transparent }
-button { font: inherit; font-size: .875rem; font-weight: 650; cursor: pointer; color: inherit; background: var(--panel); border: 1px solid var(--rule); border-radius: .6rem; padding: .5rem .875rem; min-height: 42px }
-button:disabled { opacity: .4; cursor: default }
-button:enabled:hover { border-color: var(--green) }
-a { color: inherit; text-underline-offset: .22em; text-decoration-color: var(--dim) }
-a:hover { color: var(--green) }
-:focus-visible { outline: 3px solid var(--green); outline-offset: 4px }
-.skip { position: fixed; top: -8rem; left: 1rem; background: var(--panel); padding: 1rem; z-index: 2 }
-.skip:focus { top: 1rem }
-.shell { width: min(1100px, 91vw); margin-inline: auto }
-header { border-bottom: 1px solid var(--rule) }
-.bar, .brand, nav, .controls, .section-heading, .metadata, .terminal-head, footer,
-.score, .card-top, .explanation, .kicker, .badge { display: flex; align-items: center }
-.bar, .section-heading, .metadata, .terminal-head, footer, .score, .card-top { justify-content: space-between; gap: 1rem }
-.bar { min-height: 78px }
-.brand { gap: .75rem; font-weight: 760; font-size: 1.125rem; letter-spacing: -.04em }
-.bar a, footer a { text-decoration: none }
-nav { gap: clamp(1rem, 3vw, 2rem); font-weight: 600; font-size: .9rem }
-.icon { display: grid; place-items: center; width: 42px; padding: 0; font-size: 1.2rem }
-.hero { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2.75rem; align-items: end; padding-block: clamp(2rem, 4.35vw, 3.6rem) }
-.kicker, .mono, .badge { font: 650 .73rem/1.5 var(--mono); letter-spacing: .075em; text-transform: uppercase }
-.kicker { color: var(--green); gap: .65rem; flex-wrap: wrap }
-.kicker span { color: var(--dim); font-weight: 400 }
-i { width: .55rem; height: .55rem; background: var(--green); border-radius: 100% }
-h1,h2,h3,p { margin: 0 }
-h1 { margin-top: 1.25rem; font-size: clamp(3.3rem, 6.3vw, 5.6rem); font-weight: 680; letter-spacing: -.072em; line-height: .97 }
-em { font-family: Georgia, serif; font-weight: 400; color: var(--green); letter-spacing: -.045em }
-.hero p { font-size: clamp(1rem, 1.6vw, 1.26rem); line-height: 1.5; color: var(--dim); max-width: 36ch; padding-bottom: .3rem }
-#experiment, #install, footer { border-top: 1px solid var(--rule); padding-block: 1.6rem }
-h2 { font-size: clamp(1.25rem, 2.2vw, 1.68rem); line-height: 1.18; letter-spacing: -.04em }
-.controls { gap: .5rem }
-#play { min-width: 6rem; background: var(--ink); color: var(--paper); border-color: var(--ink) }
-#play:hover { background: var(--green) }
-#steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .55rem; margin-top: 1.35rem }
-#steps button { display: flex; align-items: center; gap: .7rem; text-align: left; justify-content: flex-start; font-size: .94rem; border-color: transparent; border-radius: .5rem; background: var(--subtle); color: var(--dim); padding: .8rem 1rem; line-height: 1.25 }
-#steps button span { font: .75rem var(--mono) }
-#steps button[aria-pressed=true] { background: var(--ink); color: var(--paper) }
-#steps button:hover { border-color: var(--dim) }
-.explanation { gap: .9rem; padding: 1.15rem 0; min-height: 4.7rem }
-#counter { color: var(--green); flex: none }
-.pair { display: grid; gap: 1rem; grid-template-columns: repeat(2,minmax(0,1fr)) }
-article { --accent: var(--red); background: var(--panel); border: 1px solid var(--rule); border-radius: 1rem; padding: clamp(1rem, 2vw, 1.6rem); min-width: 0 }
-article.guarded { --accent: var(--green) }
-h3 { font-size: 1.12rem; line-height: 1.25; letter-spacing: -.025em }
-.badge { color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); padding: .3rem .55rem; border-radius: .35rem; font-size: .7rem }
-.score { padding-block: .8rem; align-items: baseline; justify-content: flex-start; gap: .65rem }
-.score b { font-size: 3.1rem; line-height: 1.08; color: var(--accent); letter-spacing: -.05em; font-variant-numeric: tabular-nums }
-.score span, article p, #conflict p, #install p, .metadata, footer { color: var(--dim) }
-article p { font-size: .94rem; min-height: 3em }
-.box { overflow: auto; border: 1px solid var(--rule); border-radius: .55rem; margin-top: 1.1rem }
-table { border-collapse: collapse; width: 100%; white-space: nowrap; font: .82rem/1.5 var(--mono); text-align: left }
-th, td { padding: .6rem .8rem }
-th { font-weight: 500; background: var(--subtle); color: var(--dim) }
-td { border-top: 1px solid var(--rule) }
-.metadata { font-size: .82rem; margin-top: 1rem; flex-wrap: wrap; gap: .4rem }
-#conflict { border-left: 3px solid var(--green); padding: .1rem 1.15rem; margin-top: 2rem }
-#conflict p, #install p { margin-top: .55rem; font-size: .94rem }
-#install { display: grid; grid-template-columns: 1fr minmax(0,1.55fr); align-items: center; gap: 2rem; margin-top: 1.4rem; padding-block: 2.5rem }
-#install .kicker { margin-bottom: .65rem }
-.terminal { min-width: 0; background: #11231e; color: #eef5ec; padding: 1rem 1.25rem; border-radius: .8rem }
-.terminal-head { color: var(--bright) }
-.terminal button { background: #223b33; border: 1px solid #52665e; font-size: .8rem }
-.terminal :focus-visible { outline-color: var(--bright) }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .85rem 0 .2rem; font-size: .86rem; line-height: 1.9 }
-code { font-family: var(--mono) }
-footer { font-size: .85rem; font-weight: 600 }
-@media (max-width: 800px) {
-  .hero { gap: 1.5rem; grid-template-columns: 1fr 1fr }
-  #steps button { padding: .65rem; flex-direction: column; align-items: flex-start; gap: .35rem }
-  #install { grid-template-columns: minmax(0,1fr); gap: 1rem }
-  .card-top { flex-wrap: wrap; gap: .6rem }
+body, p, h1, h2, h3 { margin: 0 }
+body { background: radial-gradient(ellipse 55vw 65vh at 86% 29%, var(--glow), transparent) }
+h1, h2, h3 { letter-spacing: -.035em; line-height: 1.13 }
+h1 { font: 600 clamp(2.4rem, 4.8vw, 4rem)/1.03 Georgia, serif; letter-spacing: -.045em }
+h1 em { color: var(--rose); font-weight: 400 }
+h2 { font-size: 1.28rem }
+h3 { font-size: 1rem; font-weight: 650 }
+a { color: inherit; text-underline-offset: 4px }
+button, input, summary { cursor: pointer; color: inherit; font: inherit }
+button { border: none; min-height: 44px; padding: 0; background: none }
+button:disabled { cursor: default; opacity: .36 }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible, pre:focus-visible {
+  outline: 3px solid var(--teal); outline-offset: 3px;
 }
-@media (max-width: 680px) {
-  .bar { min-height: 66px }
-  .brand { font-size: 1rem; gap: .55rem }
+a:hover, button:not(:disabled):hover, summary:hover { color: var(--rose) }
+.skip { position: absolute; top: -6rem; left: 1rem; background: var(--sheet); padding: 12px }
+.skip:focus { top: .8rem; z-index: 3 }
+.shell { width: min(1080px, 92%); margin-inline: auto }
+.bar, nav, .brand, .intro, .metadata, footer, .thread-header, .transport, .ticket-top, .terminal-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.bar { min-height: 76px; border-bottom: 1px solid var(--rule) }
+.bar a { text-decoration: none }
+.brand { font-size: 1.16rem; font-weight: 750; letter-spacing: -.045em; gap: 9px }
+.brand svg { color: var(--rose) }
+nav { gap: 24px; font-weight: 600; font-size: .9rem }
+.icon { width: 44px; height: 44px; display: grid; place-content: center; font-size: 1.25rem; border-radius: 50% }
+.icon:not(:disabled):hover { background: var(--soft) }
+.intro { margin: clamp(28px, 4vw, 48px) 0 26px; align-items: flex-end }
+.intro p { margin-top: 10px; font-size: 1.06rem }
+.intro p, .metadata, footer, .source, #identity, .instruction, .mono, .message-meta, .placeholder, #conflict p, #install p {
+  color: var(--dim);
+}
+.source, .mono, .message-meta, .pin, .kicker { font: .79rem/1.4 var(--fixed) }
+.source, .mono, #identity, .stub, #conflict { overflow-wrap: anywhere }
+.source { padding-bottom: 4px; white-space: nowrap }
+.workspace {
+  display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 60px);
+  align-items: start;
+}
+.thread {
+  background: var(--sheet); border-radius: 32px; border: 1px solid var(--rule);
+  box-shadow: 0 12px 32px #5c1e2f0b; padding: 21px clamp(18px, 2vw, 28px) 14px;
+}
+.thread-header { justify-content: flex-start }
+.thread-header h2 { font-size: 1.05rem; margin-bottom: 2px }
+#counter { margin-left: auto; white-space: nowrap }
+#identity, .instruction { font-size: .84rem }
+.avatar {
+  display: grid; place-items: center; width: 43px; height: 43px; background: var(--glow);
+  color: var(--rose); border-radius: 50%; flex: none;
+}
+.instruction { margin: 15px 0 10px; padding-top: 12px; border-top: 1px solid var(--rule) }
+#steps { display: grid; gap: 12px; position: relative; isolation: isolate }
+#steps::before {
+  content: ""; width: 1px; position: absolute; background: var(--rule);
+  top: 28px; bottom: 28px; left: 14px; z-index: -1;
+}
+#steps button {
+  display: grid; grid-template-columns: 29px minmax(0, 1fr); column-gap: 12px; row-gap: 3px;
+  justify-items: start; text-align: left; border-radius: 12px;
+}
+.pin {
+  grid-row: span 2; display: grid; place-items: center; align-self: center; width: 29px; height: 29px;
+  background: var(--sheet); color: var(--rose); border: 1px solid var(--rule); border-radius: 50%;
+}
+.message-meta { display: flex; gap: 10px; align-items: center; font-size: .74rem }
+.message-meta b { color: var(--ink); font-weight: 600 }
+.bubble {
+  font-size: .94rem; color: var(--ink); line-height: 1.3; background: var(--soft);
+  padding: 10px 15px; border-radius: 16px 16px 16px 3px; overflow-wrap: anywhere;
+  border: 1px solid transparent;
+}
+#steps button:first-child, #steps button:last-child { justify-items: end }
+#steps button:first-child .bubble, #steps button:last-child .bubble {
+  background: var(--glow); border-radius: 16px 16px 3px 16px;
+}
+#steps button.upcoming .bubble { background: transparent; color: var(--dim); border: 1px dashed var(--rule) }
+#steps button:hover .bubble, #steps button[aria-pressed=true] .bubble { border-color: var(--rose) }
+#steps button[aria-pressed=true] .pin, #play, .switch button[aria-pressed=true] { background: var(--rose); color: var(--sheet) }
+#steps button[aria-pressed=true] .pin { border-color: var(--rose) }
+.controls { margin-top: 6px }
+#scrub { display: block; width: 100%; margin: 0; height: 40px; accent-color: var(--rose) }
+.transport { justify-content: center; font-weight: 650 }
+#play { min-width: 125px; border-radius: 30px; padding: 0 22px }
+#play:hover, .switch button[aria-pressed=true]:hover { background: var(--ink); color: var(--paper) }
+.book { padding: 10px 0 }
+.book h2 { font-family: Georgia, serif; font-size: clamp(1.45rem, 2.5vw, 1.95rem); font-weight: 500 }
+.switch {
+  display: grid; grid-template-columns: 1fr 1fr; margin: 15px 0 12px;
+  border: 1px solid var(--rule); border-radius: 30px; background: var(--sheet); padding: 4px;
+}
+.switch button { font-weight: 650; font-size: .95rem; border-radius: 28px }
+#narrative { min-height: 3.25rem; max-width: 54ch; font-size: .98rem }
+#panels { display: grid; gap: 16px; margin-top: 12px }
+article {
+  position: relative; border: 1px solid var(--rule); border-radius: 14px;
+  background: var(--sheet); box-shadow: 0 6px 16px #34142508; min-width: 0;
+}
+.ticket-top {
+  border-bottom: 1px dashed var(--rule); padding: 16px 22px;
+  position: relative; gap: 8px;
+}
+.ticket-top::before, .ticket-top::after {
+  content: ""; width: 16px; height: 16px; position: absolute; bottom: -9px;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 50%;
+}
+.ticket-top::before { left: -10px; clip-path: inset(0 0 0 50%) }
+.ticket-top::after { right: -10px; clip-path: inset(0 50% 0 0) }
+.ticket-top strong { font-size: .9rem; white-space: nowrap }
+.records { display: grid; padding: 14px 22px; gap: 9px }
+.stub { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 12px }
+.stub strong { font: 1.65rem/1.2 Georgia, serif; font-variant-numeric: tabular-nums }
+.booking-id { font-size: .92rem; letter-spacing: .04em }
+.placeholder { padding-block: 6px }
+.state { border-radius: 5px; background: var(--soft); padding: 4px 9px; font-size: .79rem; font-weight: 650 }
+[data-outcome=retry] .baseline .stub:last-child .state { color: var(--rose); background: var(--glow) }
+[data-outcome=retry] .guarded .state { color: var(--teal); background: var(--mint) }
+.metadata, footer { font-size: .84rem; padding: 22px 0; flex-wrap: wrap }
+#conflict { border-block: 1px solid var(--rule); padding: 10px 0 }
+summary { padding: 12px 0; font-weight: 650 }
+#conflict p { padding-bottom: 12px }
+#install { display: grid; grid-template-columns: 1fr 1.25fr; margin: 48px 0; gap: 24px; align-items: center }
+#install h2 { margin: 5px 0 10px }
+.kicker { color: var(--rose); text-transform: uppercase; letter-spacing: .08em }
+.terminal { border-radius: 12px; border: 1px solid var(--rule); background: var(--sheet); padding: 8px 18px 16px; min-width: 0 }
+.terminal-head { font-size: .88rem }
+.terminal-head button { color: var(--rose); font-weight: 650 }
+pre { margin: 6px 0; font-size: .88rem; white-space: pre-wrap; overflow-wrap: anywhere }
+footer { border-top: 1px solid var(--rule) }
+@media (max-width: 780px) {
+  .intro { flex-direction: column; align-items: flex-start; gap: 8px }
+  .intro p { font-size: .96rem }
+  .workspace, #install { grid-template-columns: minmax(0, 1fr) }
+  .shell { width: min(92%, 540px) }
+  nav { gap: 8px }
+  .book { padding: 0 }
+  #narrative { min-height: 0 }
+  .thread { padding: 15px; border-radius: 22px }
+  #steps { gap: 8px }
+  .controls { margin-top: 0 }
+  .bubble { font-size: .88rem; padding: 7px 10px }
+  .instruction { margin-top: 10px; padding-top: 8px }
+  .bar { min-height: 64px }
+  .brand { font-size: 1.03rem }
+  .ticket-top { padding: 15px 16px }
+  .records { padding: 12px 16px }
+  .metadata { padding: 18px 0; gap: 8px }
+}
+@media (max-width: 490px) {
   .install-nav { display: none }
-  .hero, .pair { grid-template-columns: minmax(0,1fr) }
-  .hero p { max-width: 45ch }
-  .hero { gap: 1.1rem }
-  h1 { font-size: clamp(2.65rem, 12vw, 4.5rem) }
-  .kicker { font-size: .66rem; gap: .45rem }
-  .section-heading { flex-wrap: wrap; gap: .75rem }
-  .controls { gap: .35rem }
-  #play { min-width: 4.8rem }
-  #steps { grid-auto-flow: row; grid-template-columns: repeat(2,minmax(0,1fr)) }
-  #steps button { flex-direction: row; align-items: center; font-size: .83rem }
-  .explanation { align-items: flex-start; flex-direction: column; gap: .2rem; font-size: .95rem }
-  article p { min-height: 0 }
-  #install { margin-top: .4rem }
+  .intro { margin: 22px 0 16px }
+  .intro h1 { font-size: 2.15rem }
+  .thread-header { gap: 7px }
+  .avatar { width: 36px; height: 36px }
+  .thread-header h2 { font-size: .98rem }
+  .source, #counter, #identity { font-size: .73rem }
+  .stub { gap: 7px }
+  .stub strong { font-size: 1.35rem }
+  #install { margin: 32px 0 }
 }

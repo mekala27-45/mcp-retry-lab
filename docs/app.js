@@ -2,13 +2,13 @@
 "use strict";
 
 /** @typedef {{id: string, slot: string}} Row */
-/** @typedef {{baseline: Row[], guarded: Row[], conflict: string}} Run */
+/** @typedef {{baseline: Row[], guarded: Row[], conflict: string, key:string, calls:number[]}} Run */
 
 const narration = [
   ["Call the tool", "The agent sends a booking request. Both versions start with an empty booking table."],
   ["Commit", "The server writes the booking. The guarded version also saves the outcome under a key that identifies this request."],
   ["Lose the reply", "The reply is lost after the commit. The agent has no confirmation, but the original booking is still in the database."],
-  ["Retry", "The agent repeats the same request. Compare the rows left behind by each server."],
+  ["Retry", "The retry adds a second booking on the first server. The guarded server reuses the original result."],
 ];
 
 /**
@@ -63,7 +63,7 @@ function decode(value) {
   }
   const conflict = label(data.conflict) + " · The original calls used distinct JSON-RPC IDs "
     + ids[0] + " and " + ids[1] + " with the same booking key, " + key + ".";
-  return { baseline, guarded, conflict };
+  return { baseline, guarded, conflict, key, calls: ids };
 }
 
 /** @param {Run} run @param {number} step */
@@ -94,41 +94,62 @@ function el(tag, text = "", style = "") {
   return node;
 }
 
-/** @param {Row[]} rows @param {boolean} guarded @param {number} step */
-function card(rows, guarded, step) {
+/**
+ * Project either the committed records or the acknowledgement that reached
+ * the retrying agent. The observer deliberately withheld the first reply.
+ * @param {Run} run
+ * @param {number} step
+ * @param {boolean} inbox
+ */
+function evidence(run, step, inbox) {
+  const view = frame(run, step);
+  if (!inbox) return view;
+  const notes = [
+    "The agent has sent the request. Neither server has replied yet.",
+    "The booking is on disk, but the agent has no confirmation yet. Check Saved rows.",
+    "The observer withheld the first reply. The agent sees an empty inbox on both paths.",
+    "The agent gets one reply from each server. Switch to Saved rows to see what the replies hide.",
+  ];
+  return {
+    baseline: step === 3 ? view.baseline.slice(-1) : [],
+    guarded: step === 3 ? view.guarded.slice(-1) : [],
+    text: notes[step],
+  };
+}
+
+/** @param {Run} run */
+function transcript(run) {
+  const slot = run.baseline[0].slot;
+  return [
+    ["Agent", "Book the " + slot + " slot.", "RPC " + run.calls[0]],
+    ["Booking tool", "Saved the appointment.", "Commit"],
+    ["Observer", "First reply withheld.", "Lost reply"],
+    ["Agent", "Try " + slot + " again with the same key.", "RPC " + run.calls[1]],
+  ];
+}
+
+/** @param {Row[]} rows @param {boolean} guarded @param {number} step @param {boolean} inbox */
+function ticket(rows, guarded, step, inbox) {
   const panel = el("article", "", guarded ? "guarded" : "baseline");
   const title = guarded ? "With an idempotency key" : "Without a guard";
-  const label = step === 3 ? (guarded ? "Replayed" : "Duplicate") : ["Pending","Saved","No reply"][step];
-  const top = el("div", "", "card-top");
-  top.append(el("h3", title), el("span", label, "badge"));
-  const score = el("div", "", "score");
-  score.append(el("b", String(rows.length)), el("span", rows.length === 1 ? "booking row" : "booking rows"));
-  const message = guarded
-    ? ["The key travels with the request.", "The booking and its result are stored together.", "The saved result survives the lost reply.", "The server returns the original result. The booking ID stays the same."]
-    : ["Each call can create a new booking.", "The first booking is saved.", "The saved booking survives the lost reply.", "The server repeats the write. A second booking ID appears for the same slot."];
-  const box = el("div", "", "box");
-  const table = document.createElement("table");
-  table.setAttribute("aria-label", "Booking rows · " + title);
-  const header = table.createTHead().insertRow();
-  for (const name of ["Booking ID", "Slot"]) {
-    const th = document.createElement("th");
-    th.scope = "col";
-    th.textContent = name;
-    header.append(th);
+  const top = el("div", "", "ticket-top");
+  const count = inbox ? (rows.length === 1 ? "reply" : "replies") : (rows.length === 1 ? "booking" : "bookings");
+  top.append(el("h3", title), el("strong", rows.length + " " + count));
+  panel.append(top);
+  const list = el("div", "", "records");
+  if (!rows.length) {
+    list.append(el("span", inbox ? "No reply received" : "No rows yet", "placeholder"));
   }
-  const body = table.createTBody();
-  if (rows.length === 0) {
-    const empty = body.insertRow().insertCell();
-    empty.colSpan = 2;
-    empty.textContent = "No rows yet";
+  for (const [i, row] of rows.entries()) {
+    const record = el("div", "", "stub");
+    const reason = inbox ? "Retry reply" : i === 1 ? "Duplicate" :
+      guarded && step === 3 ? "Reused" : "Saved";
+    record.append(
+      el("strong", row.slot), el("span", row.id, "mono booking-id"), el("span", reason, "state")
+    );
+    list.append(record);
   }
-  for (const row of rows) {
-    const tr = body.insertRow();
-    tr.insertCell().textContent = row.id;
-    tr.insertCell().textContent = row.slot;
-  }
-  box.append(table);
-  panel.append(top, score, el("p", message[step]), box);
+  panel.append(list);
   return panel;
 }
 
@@ -136,35 +157,63 @@ function card(rows, guarded, step) {
 function display(run) {
   const steps = find("steps");
   const play = find("play");
+  const scrub = /** @type {HTMLInputElement} */ (find("scrub"));
   let index = narration.length - 1;
+  let inbox = false;
   /** @type {number | undefined} */
   let timer;
   const stop = () => {
     window.clearInterval(timer);
     timer = undefined;
-    play.textContent = "Replay";
+    play.textContent = index === narration.length - 1 ? "Replay" : "Play";
   };
   /** @param {number} step */
   function show(step) {
-    const view = frame(run, step);
+    const view = evidence(run, step, inbox);
     index = step;
     find("counter").textContent = "Step " + (step + 1) + " / " + narration.length;
+    scrub.value = String(step + 1);
+    scrub.setAttribute("aria-valuetext", (step + 1) + " of " + narration.length + ", " + narration[step][0]);
     find("narrative").textContent = view.text;
-    find("panels").replaceChildren(card(view.baseline, false, step), card(view.guarded, true, step));
-    Array.from(steps.children).forEach((button, i) => button.setAttribute("aria-pressed", String(i === step)));
+    const panels = find("panels");
+    panels.dataset.outcome = step === 3 && !inbox ? "retry" : "neutral";
+    panels.replaceChildren(ticket(view.baseline, false, step, inbox), ticket(view.guarded, true, step, inbox));
+    Array.from(steps.children).forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(i === step));
+      button.classList.toggle("upcoming", i > step);
+    });
     find("back").toggleAttribute("disabled", step === 0);
     find("next").toggleAttribute("disabled", step === narration.length - 1);
-    if (step === narration.length - 1) stop();
+    if (step === narration.length - 1 || timer === undefined) stop();
   }
-  narration.forEach(([name], i) => {
+  /** @param {number} step */
+  function jump(step) {
+    stop();
+    show(step);
+  }
+  /** @param {boolean} enabled */
+  function switchView(enabled) {
+    inbox = enabled;
+    find("rows").setAttribute("aria-pressed", String(!inbox));
+    find("inbox").setAttribute("aria-pressed", String(inbox));
+    jump(index);
+  }
+  find("identity").textContent = "Booking key · " + run.key;
+  transcript(run).forEach(([speaker, message, tag], i) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.append(el("span", "0" + (i + 1)), document.createTextNode(name));
-    button.onclick = () => { stop(); show(i); };
+    const meta = el("span", "", "message-meta");
+    meta.append(el("b", speaker), el("span", tag));
+    button.append(el("span", "0" + (i + 1), "pin"), meta, el("span", message, "bubble"));
+    button.setAttribute("aria-label", narration[i][0] + ". " + speaker + ". " + message + " " + tag);
+    button.onclick = () => jump(i);
     steps.append(button);
   });
-  find("back").onclick = () => { stop(); show(index - 1); };
-  find("next").onclick = () => { stop(); show(index + 1); };
+  scrub.oninput = () => jump(scrub.valueAsNumber - 1);
+  find("rows").onclick = () => switchView(false);
+  find("inbox").onclick = () => switchView(true);
+  find("back").onclick = () => jump(index - 1);
+  find("next").onclick = () => jump(index + 1);
   play.onclick = () => {
     if (timer !== undefined) { stop(); return; }
     if (index === narration.length - 1) show(0);
@@ -172,7 +221,7 @@ function display(run) {
     timer = window.setInterval(() => show(index + 1), 3800);
   };
   const area = find("conflict");
-  area.append(el("h3", "What if the same key arrives with a different request?"), el("p", run.conflict));
+  area.append(el("p", run.conflict));
   area.hidden = false;
   show(index);
   find("status").hidden = true;

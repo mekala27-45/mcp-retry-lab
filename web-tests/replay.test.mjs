@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
 
 const read = name => readFileSync(new URL('../docs/' + name, import.meta.url), 'utf8');
-const { frame, decode } = runInNewContext(read('app.js') + '\n({ frame, decode })');
+const { frame, decode, evidence, transcript } = runInNewContext(read('app.js') + '\n({ frame, decode, evidence, transcript })');
 
 test('the reply disappears without rolling back the booking', () => {
   const sample = JSON.parse(read('results.json'));
@@ -72,4 +72,40 @@ test('invalid input does not silently display the expected result', () => {
   }
   assert.throws(() => frame({}, -1));
   assert.throws(() => frame({}, 4));
+});
+
+test('the caller sees a single confirmation even when two booking rows exist', () => {
+  const run = decode(JSON.parse(read('results.json')));
+  for (const step of [0, 1, 2]) {
+    const inbox = evidence(run, step, true);
+    assert.equal(inbox.baseline.length, 0);
+    assert.equal(inbox.guarded.length, 0);
+  }
+  const afterLoss = evidence(run, 2, false);
+  assert.equal(afterLoss.baseline.length, 1);
+  assert.equal(afterLoss.guarded.length, 1);
+  const delivered = evidence(run, 3, true);
+  assert.deepEqual(delivered.baseline, run.baseline.slice(-1));
+  assert.deepEqual(delivered.guarded, run.guarded);
+  assert.equal(evidence(run, 3, false).baseline.length, 2);
+  assert.throws(() => evidence(run, 4, true), /Unknown replay step/);
+});
+
+test('the message timeline and inbox follow the recording, even when its IDs differ', () => {
+  const sample = JSON.parse(read('results.json'));
+  sample.slot = '08:30';
+  sample.key = 'late-train';
+  sample.attempt_ids = [9, 22];
+  for (const name of ['baseline', 'guarded']) {
+    for (const row of sample[name]) row.slot = sample.slot;
+    sample.reports[name].rpc_ids = sample.attempt_ids;
+  }
+  sample.baseline[1].id = sample.reports.baseline.retry_id = 'B407';
+  const run = decode(sample);
+  const lines = transcript(run);
+  assert.equal(run.key, sample.key);
+  assert.equal(lines[0][2], 'RPC 9');
+  assert.equal(lines[3][2], 'RPC 22');
+  for (const index of [0, 3]) assert.match(lines[index][1], /08:30/);
+  assert.equal(evidence(run, 3, true).baseline[0].id, 'B407');
 });

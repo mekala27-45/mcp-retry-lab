@@ -30,35 +30,59 @@
     </div>
   </header>
   <main class="shell">
-    <section class="hero" aria-labelledby="title">
+    <div class="intro">
       <div>
-        <div class="kicker"><i></i> Agent reliability <span>/</span> Recorded experiment</div>
-        <h1 id="title">One booking.<br>One lost <em>reply.</em></h1>
+        <h1>Did it book <em>twice?</em></h1>
+        <p>A booking tool saves an appointment. Its reply never reaches the agent.</p>
       </div>
-      <p>The database saves the booking, but the agent never gets a confirmation. When it retries the tool call, does the same booking get written twice?</p>
-    </section>
+      <span class="source">Recorded MCP calls · SQLite</span>
+    </div>
     <div id="status" role="status">Loading the recorded run…</div>
     <noscript>JavaScript is needed for playback. <a href="./results.json">Read the recorded results</a>.</noscript>
     <section id="experiment" aria-labelledby="caption" hidden>
-      <div class="section-heading">
-        <h2 id="caption">Replay the request</h2>
-        <div class="controls">
-          <button id="back" class="icon" aria-label="Previous step" type="button">←</button>
-          <button id="next" class="icon" aria-label="Next step" type="button">→</button>
-          <button id="play" type="button">Replay</button>
-        </div>
+      <div class="workspace">
+        <section class="thread" aria-labelledby="caption">
+          <div class="thread-header">
+            <span class="avatar" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="5" width="18" height="16" rx="3"/>
+                <path d="M7 3v5M17 3v5M3 11h18m-12 4 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="caption">Booking replay</h2>
+              <p id="identity"></p>
+            </div>
+            <span id="counter" class="mono"></span>
+          </div>
+          <p class="instruction">Choose a message to jump to that step.</p>
+          <div id="steps" role="group" aria-label="Replay steps"></div>
+          <div class="controls">
+            <input type="range" id="scrub" min="1" max="4" step="1" value="4" aria-label="Booking replay position">
+            <div class="transport">
+              <button id="back" class="icon" aria-label="Previous step" type="button">←</button>
+              <button id="play" type="button">Replay</button>
+              <button id="next" class="icon" aria-label="Next step" type="button">→</button>
+            </div>
+          </div>
+        </section>
+        <section class="book" aria-labelledby="view-heading">
+          <h2 id="view-heading">One request, two servers</h2>
+          <div class="switch" role="group" aria-label="Evidence to show">
+            <button id="rows" type="button" aria-pressed="true">Saved rows</button>
+            <button id="inbox" type="button" aria-pressed="false">Caller inbox</button>
+          </div>
+          <p id="narrative" aria-live="polite" aria-atomic="true"></p>
+          <div id="panels"></div>
+        </section>
       </div>
-      <div id="steps" role="group" aria-label="Replay steps"></div>
-      <div class="explanation" aria-live="polite" aria-atomic="true">
-        <span id="counter" class="mono"></span>
-        <p id="narrative"></p>
-      </div>
-      <div class="pair" id="panels"></div>
       <div class="metadata">
-        <span>Recorded database rows · Playback makes no bookings.</span>
+        <span>Messages illustrate the recording. Playback makes no bookings.</span>
         <a href="./results.json">Inspect results.json <span aria-hidden="true">↗</span></a>
       </div>
-      <section id="conflict" hidden></section>
+      <details id="conflict" hidden>
+        <summary>What if the same key arrives with a different request?</summary>
+      </details>
     </section>
     <section id="install" aria-labelledby="install-title">
       <div>
