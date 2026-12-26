@@ -13,6 +13,10 @@ A successful response can hide a duplicate write. This lab sends the same bookin
 
 A third guarded call reuses the key for 11:00. The server rejects it and leaves the original row intact. The [browser replay](https://mekala27-45.github.io/mcp-retry-lab/) reads the recorded run. The command below generates fresh results.
 
+## Try the incident exercise
+
+Select **Predict the outcome** in the replay. Answer three questions about committed bookings, visible replies and the final database state. Inspect the saved rows after the last answer, then switch to the caller inbox to see why counting replies misses a duplicate. The exercise uses the recorded fixture and keeps the score in memory.
+
 ## Run the experiment
 
 Use Python 3.11+ with SQLite 3.35+ and Git. The default demo runs offline after installation and needs no API keys.

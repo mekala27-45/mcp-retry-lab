@@ -154,6 +154,79 @@ function ticket(rows, guarded, step, inbox) {
 }
 
 /** @param {Run} run */
+function questions(run) {
+  const saved = frame(run, 2);
+  const final = frame(run, 3);
+  const replies = evidence(run, 3, true);
+  return [
+    {
+      ask: "The first reply disappears after commit. How many bookings remain on each server?",
+      options: ["None", "One", "Two"],
+      answer: saved.guarded.length,
+      reason: "Both servers saved " + saved.guarded.length + " booking before the reply was lost. A timeout cannot tell the agent whether a write succeeded.",
+    },
+    {
+      ask: "The agent retries with key " + run.key + " and RPC " + run.calls[1] + ". How many confirmations reach it from each server in total?",
+      options: ["None", "One", "Two"],
+      answer: replies.baseline.length,
+      reason: "Only the retry reply arrives. The inbox shows " + replies.baseline[0].id + " on the unguarded path and " + replies.guarded[0].id + " on the guarded path.",
+    },
+    {
+      ask: "How many bookings does the database contain after the retry?",
+      options: ["One on both servers", "Two on both servers", "Two unguarded, one guarded", "One unguarded, two guarded"],
+      answer: final.baseline.length === final.guarded.length ? final.baseline.length - 1 : final.baseline.length > final.guarded.length ? 2 : 3,
+      reason: "The unguarded server has " + final.baseline.length + " rows. The guarded server returns the saved result for " + run.key + " and has " + final.guarded.length + " row.",
+    },
+  ];
+}
+
+/** @param {Run} run @param {() => void} reveal @param {() => void} pause */
+function exercise(run, reveal, pause) {
+  const modal = /** @type {HTMLDialogElement} */ (find("drill"));
+  const steps = questions(run);
+  const next = find("advance");
+  const title = find("prompt");
+  let index = 0;
+  let correct = 0;
+  function ask() {
+    const item = steps[index];
+    find("progress").textContent = "Question " + (index + 1) + " of " + steps.length;
+    title.textContent = item.ask;
+    find("verdict").textContent = "";
+    next.hidden = true;
+    /** @type {HTMLElement[]} */
+    const options = item.options.map((label, i) => {
+      const button = el("button", label);
+      button.onclick = () => {
+        if (!next.hidden) return;
+        const match = i === item.answer;
+        if (match) correct++;
+        for (const option of options) option.setAttribute("disabled", "");
+        options[item.answer].className = "correct";
+        if (!match) button.className = "mistake";
+        find("verdict").textContent = (match ? "Correct. " : "Answer: " + item.options[item.answer] + ". ") + item.reason;
+        next.textContent = index + 1 === steps.length ? "Score " + correct + "/3 · Inspect saved rows →" : "Next question →";
+        next.hidden = false;
+        next.focus();
+      };
+      return button;
+    });
+    find("choices").replaceChildren(...options);
+    title.focus();
+  }
+  next.onclick = () => {
+    if (++index < steps.length) ask();
+    else { modal.close(); reveal(); }
+  };
+  find("predict").onclick = () => {
+    index = correct = 0;
+    pause();
+    modal.showModal();
+    ask();
+  };
+}
+
+/** @param {Run} run */
 function display(run) {
   const steps = find("steps");
   const play = find("play");
@@ -220,6 +293,11 @@ function display(run) {
     play.textContent = "Pause";
     timer = window.setInterval(() => show(index + 1), 3800);
   };
+  exercise(run, () => {
+    switchView(false);
+    jump(3);
+    find("rows").focus();
+  }, stop);
   const area = find("conflict");
   area.append(el("p", run.conflict));
   area.hidden = false;

@@ -40,6 +40,18 @@
     <div id="status" role="status">Loading the recorded run…</div>
     <noscript>JavaScript is needed for playback. <a href="./results.json">Read the recorded results</a>.</noscript>
     <section id="experiment" aria-labelledby="caption" hidden>
+      <div class="challenge">
+        <div><span class="kicker">Incident exercise / 03 questions</span><h2>Can you trust the confirmation?</h2></div>
+        <button id="predict" type="button">Predict the outcome →</button>
+      </div>
+      <dialog id="drill" aria-labelledby="prompt">
+        <form method="dialog"><button aria-label="Close exercise">Close ×</button></form>
+        <span class="kicker" id="progress"></span>
+        <h2 id="prompt" tabindex="-1"></h2>
+        <div id="choices"></div>
+        <p role="status" id="verdict"></p>
+        <button id="advance" type="button" hidden>Next question →</button>
+      </dialog>
       <div class="workspace">
         <section class="thread" aria-labelledby="caption">
           <div class="thread-header">
