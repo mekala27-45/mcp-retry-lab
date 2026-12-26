@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
 
 const read = name => readFileSync(new URL('../docs/' + name, import.meta.url), 'utf8');
-const { frame, decode, evidence, transcript } = runInNewContext(read('app.js') + '\n({ frame, decode, evidence, transcript })');
+const { frame, decode, evidence, transcript, questions } = runInNewContext(read('app.js') + '\n({ frame, decode, evidence, transcript, questions })');
 
 test('the reply disappears without rolling back the booking', () => {
   const sample = JSON.parse(read('results.json'));
@@ -108,4 +108,19 @@ test('the message timeline and inbox follow the recording, even when its IDs dif
   assert.equal(lines[3][2], 'RPC 22');
   for (const index of [0, 3]) assert.match(lines[index][1], /08:30/);
   assert.equal(evidence(run, 3, true).baseline[0].id, 'B407');
+});
+
+test('exercise uses the recorded commit, inbox and retry outcomes', () => {
+  const sample = JSON.parse(read('results.json'));
+  sample.key = 'trip-7';
+  sample.attempt_ids = [12, 17];
+  for (const name of ['baseline', 'guarded']) sample.reports[name].rpc_ids = sample.attempt_ids;
+  const run = decode(sample);
+  const items = questions(run);
+  assert.equal(items.length, 3);
+  assert.equal(items[0].options[items[0].answer], 'One');
+  assert.equal(items[1].options[items[1].answer], 'One');
+  assert.match(items[1].ask, /trip-7.*RPC 17/);
+  assert.equal(items[2].options[items[2].answer], 'Two unguarded, one guarded');
+  assert.match(items[2].reason, /trip-7/);
 });
